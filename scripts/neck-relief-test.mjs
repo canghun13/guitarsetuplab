@@ -17,6 +17,7 @@ matches(defaultTicket,/Instrument not recorded/);
 matches(defaultTicket,/Buzz location not recorded/);
 matches(defaultTicket,/not a diagnosis or an instruction to turn the truss rod/);
 matches(defaultTicket,/data-copy.*data-print/);
+matches(defaultTicket,/class="record-url">Tool URL: https:\/\/guitarsetuplab\.com\/tools\/neck-relief-measurement\.html/);
 
 for(const [instrument,hint] of [
  ['Electric guitar',/Electric-guitar context/],
@@ -38,12 +39,13 @@ const inches=render({relief:'0.0079',unit:'in',instrument:'Bass',buzzWhere:'Abov
 matches(inches,/Recorded gap: 0\.0079 in/);
 matches(inches,/Converted relief: 0\.201 mm \/ 0\.0079 in\./);
 matches(inches,/Upper-fret check.*Bass context/);
+matches(inches,/Instrument: Bass\. Buzz location: Above fret 12\./);
 matches(render({relief:'0'}),/very small recorded relief.*0\.000 mm/);
 matches(render({relief:'0.08'}),/measurable recorded relief/);
 matches(render({relief:'0.50'}),/measurable recorded relief/);
 matches(render({relief:'0.501'}),/large recorded relief/);
 for(const input of [{relief:''},{relief:'-0.01'},{relief:'NaN'},{relief:'Infinity'},{relief:'2.001'},{relief:'0.081',unit:'in'},{unit:'cm'}]){
- const output=render(input);matches(output,/Check relief measurement/);excludes(output,/Converted relief/);
+ const output=render(input);matches(output,/Check relief measurement/);excludes(output,/Converted relief|data-copy|data-print/);
 }
 const unknown=render({instrument:'<unknown>',buzzWhere:'<unknown>'});
 matches(unknown,/Instrument not recorded/);matches(unknown,/Buzz location not recorded/);excludes(unknown,/<unknown>/);
