@@ -132,7 +132,17 @@ const nav=`<a class="brand" href="/">Guitar Setup <b>Lab</b></a><button class="n
 const footer=`<footer><div><strong>Guitar Setup Lab</strong><p>Measure first. Change one variable. Record the result.</p></div><div><a href="/categories/inspection.html">Used guitar inspection</a> · <a href="/about.html">About</a> · <a href="/contact.html">Contact</a> · <a href="/privacy.html">Privacy</a><p>© 2026 · canghun13@naver.com</p></div></footer>`;
 function page({title,description,body,slug='',type='WebPage'}){const url=`https://guitarsetuplab.com/${slug}`;return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Guitar Setup Lab</title><meta name="description" content="${description}"><link rel="canonical" href="${url}"><meta property="og:title" content="${title} | Guitar Setup Lab"><meta property="og:description" content="${description}"><meta property="og:url" content="${url}"><meta property="og:type" content="website"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/narrow.css"><link rel="stylesheet" href="/assets/geometry.css"><link rel="stylesheet" href="/assets/print.css">${GA}<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@type':type,name:title,description,url,provider:{'@type':'Organization',name:'Guitar Setup Lab',email:'canghun13@naver.com'}})}</script><script type="module" src="/assets/app.js"></script></head><body><header>${nav}</header><main>${body}</main>${footer}</body></html>`}
 Object.assign(defs,{planningDate:['Planning date (blank = today)','date',''],stringCheckDays:['Personal string check interval (days, optional)','number','No automatic interval','1'],setupCheckMonths:['Personal setup check interval (months, optional)','number','No automatic interval','1']});
-function field(k,toolSlug=''){const [baseLabel,type,third,step]=defs[k],buzzGap=toolSlug==='fret-buzz-diagnostic'&&['relief','action'].includes(k),label=baseLabel+(buzzGap?' (mm)':''); if(type==='select') return `<label>${label}<select name="${k}">${third.map(x=>`<option>${x}</option>`).join('')}</select></label>`; if(type==='textarea') return `<label>${label}<textarea name="${k}" placeholder="${third}"></textarea></label>`; return `<label>${label}<input name="${k}" type="${type}" ${third?`placeholder="${third}"`:''} ${step?`step="${step}"`:''}></label>`}
+function field(k,toolSlug=''){
+ const [baseLabel,type,third,defaultStep]=defs[k],buzzGap=toolSlug==='fret-buzz-diagnostic'&&['relief','action'].includes(k),label=baseLabel+(buzzGap?' (mm)':'');
+ const neckRelief=toolSlug==='neck-relief-measurement';
+ if(type==='select'){
+  const options=neckRelief&&['instrument','buzzWhere'].includes(k)?['Not recorded',...third]:third;
+  return `<label>${label}<select name="${k}">${options.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
+ }
+ if(type==='textarea') return `<label>${label}<textarea name="${k}" placeholder="${third}"></textarea></label>`;
+ const step=neckRelief&&k==='relief'?'any':defaultStep;
+ return `<label>${label}<input name="${k}" type="${type}" ${third?`placeholder="${third}"`:''} ${step?`step="${step}"`:''}></label>`;
+}
 const workflowLinks={
  'guitar-setup-wizard':['neck-relief-measurement','setup-measurement-sheet','before-after-setup-card'],
  'fret-buzz-diagnostic':['neck-relief-measurement','string-action-converter','before-after-setup-card'],
