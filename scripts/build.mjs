@@ -8,7 +8,7 @@ const deployedHomeBeforeBuild=await readFile(path.join(root,'index.html'),'utf8'
 const userManagedHomeBadge=deployedHomeBeforeBuild.match(managedBadgePattern)?.[0]||'';
 await rm(out,{recursive:true,force:true});
 for(const d of ['assets','tools','guides','reference','comparisons','categories']) await mkdir(path.join(out,d),{recursive:true});
-for(const f of ['style.css','narrow.css','geometry.css','print.css','calculations.js','pickup-fit.js','control-fit.js','recording.js','electrical-test.js','maintenance.js','buzz.js','app.js']) await writeFile(path.join(out,'assets',f),await (await import('node:fs/promises')).readFile(path.join(root,'scripts','assets',f),'utf8'));
+for(const f of ['style.css','narrow.css','geometry.css','print.css','calculations.js','pickup-fit.js','control-fit.js','recording.js','electrical-test.js','maintenance.js','buzz.js','humbucker-modes.js','app.js']) await writeFile(path.join(out,'assets',f),await (await import('node:fs/promises')).readFile(path.join(root,'scripts','assets',f),'utf8'));
 await cp(path.join(root,'scripts','assets','geometry'),path.join(out,'assets','geometry'),{recursive:true});
 
 const GA=`<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-TGT88WMVDG"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-TGT88WMVDG');</script>`;
@@ -136,7 +136,8 @@ function field(k,toolSlug=''){
  const [baseLabel,type,third,defaultStep]=defs[k],buzzGap=toolSlug==='fret-buzz-diagnostic'&&['relief','action'].includes(k),label=baseLabel+(buzzGap?' (mm)':'');
  const neckRelief=toolSlug==='neck-relief-measurement';
  if(type==='select'){
-  const options=neckRelief&&['instrument','buzzWhere'].includes(k)?['Not recorded',...third]:third;
+  const unknownFirst=toolSlug==='series-parallel-coil-split-selector'&&['conductorCount','humbuckerType','availableSwitch','existingWiring'].includes(k);
+  const options=neckRelief&&['instrument','buzzWhere'].includes(k)?['Not recorded',...third]:unknownFirst?['Unknown',...third.filter(value=>value!=='Unknown')]:third;
   return `<label>${label}<select name="${k}">${options.map(x=>`<option>${x}</option>`).join('')}</select></label>`;
  }
  if(type==='textarea') return `<label>${label}<textarea name="${k}" placeholder="${third}"></textarea></label>`;
